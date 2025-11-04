@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>666同学的故事线 - 青春无极</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'Arial', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            background: #000;
+        }
+
+        /* 游戏主容器 */
+        .game-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 背景图片层 */
+        .background-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            filter: brightness(0.9);
+            transition: opacity 1s ease;
+        }
+
+        /* 半透明遮罩层 */
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                to bottom,
+                rgba(0, 0, 0, 0.2) 0%,
+                rgba(0, 0, 0, 0.1) 30%,
+                rgba(0, 0, 0, 0.3) 70%,
+                rgba(0, 0, 0, 0.5) 100%
+            );
+            pointer-events: none;
+        }
+
+        /* 顶部信息栏 */
+        .top-bar {
+            position: relative;
+            z-index: 10;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .game-info {
+            color: white;
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-label {
+            color: #b3d9ff;
+            font-size: 0.9rem;
+        }
+
+        .info-value {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .affection-bar {
+            width: 150px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .affection-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b6b, #ff8e8e);
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .affection-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.8rem;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        /* 主要内容区域 */
+        .main-content {
+            position: relative;
+            z-index: 5;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 20px;
+        }
+
+        /* 对话框 */
+        .dialogue-box {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            color: white;
+            max-width: 800px;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .character-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #6495ed;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .character-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #6495ed;
+            object-fit: cover;
+        }
+
+        .dialogue-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 15px;
+            min-height: 60px;
+        }
+
+        .typing-effect {
+            overflow: hidden;
+            white-space: pre-wrap;
+        }
+
+        /* 选项区域 */
+        .choices-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-width: 800px;
+        }
+
+        .choice-btn {
+            background: linear-gradient(135deg, rgba(70, 130, 180, 0.8), rgba(100, 149, 237, 0.8));
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            padding: 15px 20px;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .choice-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .choice-btn:hover::before {
+            left: 100%;
+        }
+
+        .choice-btn:hover {
+            transform: translateX(10px);
+            background: linear-gradient(135deg, rgba(100, 149, 237, 0.9), rgba(135, 206, 250, 0.9));
+            box-shadow: 0 5px 15px rgba(100, 149, 237, 0.4);
+        }
+
+        /* 好感度变化提示 */
+        .affection-change {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            z-index: 100;
+            animation: affectionPopup 2s ease forwards;
+            pointer-events: none;
+        }
+
+        .affection-change.positive {
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.9), rgba(129, 199, 132, 0.9));
+            color: white;
+            box-shadow: 0 5px 20px rgba(76, 175, 80, 0.5);
+        }
+
+        .affection-change.negative {
+            background: linear-gradient(135deg, rgba(244, 67, 54, 0.9), rgba(239, 83, 80, 0.9));
+            color: white;
+            box-shadow: 0 5px 20px rgba(244, 67, 54, 0.5);
+        }
+
+        @keyframes affectionPopup {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5);
+            }
+            50% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -80%) scale(1);
+            }
+        }
+
+        /* 场景过渡效果 */
+        .scene-transition {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: black;
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .scene-transition.active {
+            opacity: 1;
+        }
+
+        /* 控制按钮 */
+        .control-buttons {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+
+        .control-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .control-btn:hover {
+            background: rgba(100, 149, 237, 0.8);
+            transform: scale(1.1);
+        }
+
+        /* 角色立绘 */
+        .character-sprite {
+            position: absolute;
+            bottom: 150px;
+            right: 50px;
+            width: 300px;
+            height: 400px;
+            z-index: 3;
+            transition: all 0.5s ease;
+        }
+
+        .character-sprite img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .character-sprite.hidden {
+            opacity: 0;
+            transform: translateX(100px);
+        }
+
+        /* 动画效果 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .top-bar {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px;
+            }
+            
+            .game-info {
+                flex-direction: column;
+                gap: 10px;
+                width: 100%;
+            }
+            
+            .dialogue-box {
+                padding: 20px;
+                margin-bottom: 15px;
+            }
+            
+            .character-name {
+                font-size: 1.1rem;
+            }
+            
+            .dialogue-text {
+                font-size: 1rem;
+            }
+            
+            .choice-btn {
+                padding: 12px 15px;
+                font-size: 0.9rem;
+            }
+
+            .character-sprite {
+                width: 200px;
+                height: 300px;
+                right: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- 背景图片层 -->
+        <div class="background-layer" id="backgroundLayer"></div>
+        <div class="overlay"></div>
+
+        <!-- 角色立绘 -->
+        <div class="character-sprite hidden" id="characterSprite">
+            <img id="spriteImage" src="" alt="角色立绘">
+        </div>
+
+        <!-- 顶部信息栏 -->
+        <header class="top-bar">
+            <div class="game-info">
+                <div class="info-item">
+                    <span class="info-label">角色:</span>
+                    <span class="info-value">666同学</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">时间:</span>
+                    <span class="info-value" id="timeDisplay">第1周</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">好感度:</span>
+                    <div class="affection-bar">
+                        <div class="affection-fill" id="affectionFill" style="width: 50%"></div>
+                        <span class="affection-text" id="affectionText">50</span>
+                    </div>
+                </div>
+            </div>
+            <button class="control-btn" onclick="toggleAutoPlay()" title="自动播放">
+                <span id="autoPlayIcon">▶</span>
+            </button>
+        </header>
+
+        <!-- 主要内容区域 -->
+        <main class="main-content">
+            <div class="dialogue-box">
+                <div class="character-name">
+                    <img src="https://sfile.chatglm.cn/chatglm4/38bcaff7-3476-453f-9f5a-216eb73fe11f.png?x-oss-process=image/resize,w_1080/format,webp" alt="666同学" class="character-avatar">
+                    <span id="characterName">666同学</span>
+                </div>
+                <div class="dialogue-text typing-effect" id="dialogueText">
+                    欢迎来到我的故事...
+                </div>
+            </div>
+
+            <div class="choices-container" id="choicesContainer">
+                <!-- 选项将动态生成 -->
+            </div>
+        </main>
+
+        <!-- 控制按钮 -->
+        <div class="control-buttons">
+            <button class="control-btn" onclick="saveGame()" title="保存">💾</button>
+            <button class="control-btn" onclick="loadGame()" title="读取">📂</button>
+            <button class="control-btn" onclick="goBack()" title="返回">⬅</button>
+        </div>
+
+        <!-- 场景过渡效果 -->
+        <div class="scene-transition" id="sceneTransition"></div>
+    </div>
+
+    <script>
+        // 游戏状态
+        let gameState = {
+            currentScene: 'week1_1',
+            affection: 50,
+            week: 1,
+            autoPlay: false,
+            autoPlayTimer: null
+        };
+
+        // 剧情数据 - 融入所有图片
+        const storyData = {
+            // 第1周 - 初遇
+            week1_1: {
+                character: '666同学',
+                background: 'https://sfile.chatglm.cn/chatglm4/1475979b-bddc-41aa-b049-cbbe8e85cf58.png',
+                sprite: 'https://sfile.chatglm.cn/chatglm4/3260221b-bb23-4287-89cc-4dadd29e0d74.jpg',
+                dialogue: '清晨的阳光洒在校园里，我背着书包慢慢走向教学楼。突然，一个熟悉的身影出现在前方——那是666同学，她正站在樱花树下，似乎在等待着什么。她抬头望向天空，神情有些期待。',
+                choices: [
+                    { text: '主动上前打招呼', nextScene: 'week1_2', affectionChange: 10 },
+                    { text: '假装没看见，从旁边走过', nextScene: 'week1_3', affectionChange: -5 },
+                    { text: '犹豫一下，再决定', nextScene: 'week1_4', affectionChange: 0 }
+                ]
+            },
+            week1_2: {
+                character: '666同学',
+                background: 'https://sfile.chatglm.cn/chatglm4/1475979b-bddc-41aa-b049-cbbe8e85cf58.png',
+                sprite: 'https://sfile.chatglm.cn/chatglm4/3402b2dc-0df0-4c54-8131-7fd59c717a8d.jpg',
+                dialogue: '"早上好！"我鼓起勇气打招呼。666同学转过头来，歪着头看着我，露出了俏皮的笑容："早上好！你也来得很早呢。"她的笑容像阳光一样灿烂。',
+                choices: [
+                    { text: '"是啊，想早点到教室复习"', nextScene: 'week2_1', affectionChange: 5 },
+                    { text: '"你也是，今天看起来很开心"', nextScene: 'week2_1', affectionChange: 8 },
+                    { text: '"一起走吧？"', nextScene: 'week2_1', affectionChange: 12 }
+                ]
+            },
+            week1_3: {
+                character: '旁白',
+                background: 'https://sfile.chatglm.cn/chatglm4/1475979b-bddc-41aa-b049-cbbe8e85cf58.png',
+                sprite: 'https://sfile.chatglm.cn/chatglm4/8151adac-c53b-41ec-8d94-ba99ce841ae9.jpg',
+                dialogue: '我低着头从她身边走过，看着她背影渐渐远去。虽然能感觉到她的目光，但我还是没有勇气抬头。也许这样也好，至少不会显得太突兀...',
+                choices: [
+                    { text: '后悔刚才的选择', nextScene: 'week2_1', affectionChange: -3 },
+                    { text: '觉得这样也挺好', nextScene: 'week2_1', affectionChange: 0 }
+                ]
+            },
+            week1_4: {
+                character: '666同学',
+                background: 'https://sfile.chatglm.cn/chatglm4/1475979b-bddc-41aa-b049-cbbe8e85cf58.png',
+                sprite: 'https://sfile.chatglm.cn/chatglm4/06992be5-38e0-4aeb-acf9-a1c82f92cf5b.jpg',
+                dialogue: '就在我犹豫的时候，666同学发现了我："咦？是你啊！"她手托下巴，眼神斜睨着我，带着些许捉弄的笑意："在想什么呢？这么专注。"',
+                choices: [
+                    { text: '"没什么，只是在发呆"', nextScene: 'week2_1', affectionChange: 7 },
+                    { text: '"在欣赏风景"', nextScene: 'week2_1', affectionChange: 5 }
+                ]
+            },
+
+            // 第2周 - 误会
+            week2_1: {
+                character: '666同学',
+                background: 'https://images.unsplash.com/photo-1581078426770-6d336e5de7bf?w=1080',
+                sprite: 'https://sfile.chatglm.cn/chatglm4/29467e18-fd6c-4380-a30e-c4482133b3eb.jpg',
+                dialogue: '第二周的体育课上，我们被分到了同一组进行篮球比赛。666同学的运动能力出乎意料的好，每次投篮都那么帅气。她专注地看着手机，似乎在查看什么战术。',
+                choices: [
+                    { text: '努力配合她的进攻', nextScene: 'week2_2', affectionChange: 8 },
+                    { text: '专注于防守，让她发挥', nextScene: 'week2_3', affectionChange: 5 },
+                    { text: '想要表现自己，单打独斗', nextScene: 'week2_4', affectionChange: -8 }
+                ]
+            },
+            week2_2: {
+                character: '666同学',
+                background: 'https://images.unsplash.com/photo-1581078426770-6d336e5de7bf?w=1080',
+                sprite: 'https://sfile.chatglm.cn/chatglm4/0d6f9a0a-62c1-491b-a1d3-5fd9bd622728.png?x-oss-process=image/resize,w_1080/format,webp',
+                dialogue: '"你配合得真好！"比赛结束后，666同学递给我一瓶水，"我们队赢了，多亏了你。"她的额头上还带着汗珠，笑容却格外灿烂。',
+                choices: [
+                    { text: '"是你太厉害了，我只是辅助"', nextScene: 'week3_1', affectionChange: 10 },
+                    { text: '"我们配合得很好"', nextScene: 'week3_1', affectionChange: 7 },
+                    { text: '"下次再一起打球吧"', nextScene: 'week3_1', affectionChange: 12 }
+                ]
+            },
+            week2_3: {
+                character: '666同学',
+                background: 'https://images.unsplash.com/photo-1581078426770-6d336e5de7bf?w=1080',
+                sprite: 'https://sfile.chatglm.cn/chatglm4/5b6e6cdf-3879-407e-9f0c-a7b19fa03f68.png',
+                dialogue: '比赛结束后，666同学虽然赢了，但似乎有些失落："你为什么不主动进攻呢？我觉得你其实很厉害的。"她低头凝视着地面，似乎在思考着什么。',
+                choices: [
+                    { text: '"我想让你多表现一下"', nextScene: 'week3_1', affectionChange: 15 },
+                    { text: '"我不太擅长进攻"', nextScene: 'week3_1', affectionChange: 0 }
+                ]
+            },
+            week2_4: {
+                character: '666同学',
+                background: 'https://images.unsplash.com/photo-1581078426770-6d336e5de7bf?w=1080',
+                sprite: 'https://sfile.chatglm.cn/chatglm4/c047db1d-05b6-4e57-9c8d-a90472a2ddb3.jpg',
+                dialogue: '因为我的单打独斗，我们队输掉了比赛。666同学没有责怪我，只是轻声说："篮球是团队运动哦..."她转身离开的背影，让我感到很愧疚。',
+                choices: [
+                    { text: '真诚道歉', nextScene: 'week3_1', affectionChange: -5 },
+                    { text: '找借口解释', nextScene: 'week3_1', affectionChange: -10 }
+                ]
+            },
+
+            // 第3周 - 危机
+            week3_1: {
+                character: '旁白',
+                background: 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=1080',
+                sprite: 'https://sfile.chatglm.cn/chatglm4/8e6d961a1788e78d9bd1a52951ef935f.jpg',
+                dialogue: '第三周的期中考试，我意外地发现666同学在考试前看起来很紧张。她眼神低垂，表情平静中带着些许疏离感。她平时那么优秀，为什么会这样呢？',
+                choices: [
+                    { text: '主动询问她是否需要帮助', nextScene: 'week3_2', affectionChange: 10 },
+                    { text: '默默关注，不打扰她', nextScene: 'week3_3', affectionChange: 2 },
+                    { text: '觉得她应该没问题，不关心', nextScene: 'week3_4', affectionChange: -15 }
+                ]
+            },
+            week3_2: {
+                character: '666同学',
+                background: 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=1080',
+                sprite: 'https://sfile.chatglm.cn/chatglm4/a81dba56eae033a54cf8fa0093020a9b.jpg',
+                dialogue: '"其实...我这次考试真的很紧张，"666同学小声说，"因为这次考试对我很重要...你愿意帮我复习吗？"她抬头看着我，眼中带着些许期待，手中还拿着矿泉水。',
+                choices: [
+                    { text: '"当然愿意，我们一起努力"', nextScene: 'week4_1', affectionChange: 20 },
+                    { text: '"我会尽力的"', nextScene: 'week4_1', affectionChange: 10 }
+                ]
+            },
+            week3_3: {
+                character: '666同学',
+                background: 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=1080',
+                sprite: 'https://sfile.chatglm.cn/chatglm4/ce64735ef704d5ed9a252b38f34c4d47.jpg',
+                dialogue: '考试结束后，666同学找到了我："谢谢你虽然没有说什么，但我能感觉到你在关心我。这次我考得不错，想请你吃饭庆祝一下！"她歪着头，露出俏皮的笑容。',
+                choices: [
+                    { text: '"好啊，我很荣幸"', nextScene: 'week4_1', affectionChange: 12 },
+                    { text: '"应该的，恭喜你"', nextScene: 'week4_1', affectionChange: 8 }
+                ]
+            },
+            week3_4: {
+                character: '旁白',
+                background: 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=1080',
+                sprite: 'https://sfile.chatglm.cn/chatglm4/c6c04970e36155bc2628cda7347cdbeb.jpg',
+                dialogue: '考试结果出来了，666同学的成绩并不理想。她看着成绩单，眼神中带着些许疏远...我意识到自己的冷漠可能伤害了她。',
+                choices: [
+                    { text: '主动道歉并安慰', nextScene: 'week4_1', affectionChange: -5 },
+                    { text: '假装不知道，继续日常', nextScene: 'week4_1', affectionChange: -10 }
+                ]
+            },
+
+            // 第4周 - 真相
+            week4_1: {
+                character: '666同学',
+                background: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=1080',
+                sprite: 'https://sfile.chatglm.cn/chatglm4/c17f8e6e3ae53c6dace5c1830848fe75.jpg',
+                dialogue: '最后一周的班会课上，666同学突然站起来："有件事我想告诉大家...其实我下个月就要转学了。"教室里一片寂静，我的心也沉了下去。她站在讲台上，神情坚定却带着不舍。',
+                choices: [
+                    { text: '课后找她谈话', nextScene: 'ending_good', affectionChange: 15 },
+                    { text: '默默接受这个事实', nextScene: 'ending_normal', affectionChange: 0 },
+                    { text: '感到愤怒，质问她为什么不早说', nextScene: 'ending_bad', affectionChange: -20 }
+                ]
+            },
+
+            // 结局
+            ending_good: {
+                character: '666同学',
+                background: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=1080',
+                sprite: 'https://sfile.chatglm.cn/chatglm4/0d6f9a0a-62c1-491b-a1d3-5fd9bd622728.png?x-oss-process=image/resize,w_1080/format,webp',
+                dialogue: '"谢谢你这段时间的陪伴，"666同学眼中含着泪水，"我会永远记得我们一起度过的时光。这是我的联系方式，我们一定要保持联系啊！"她递给我一张纸条，上面写着她的电话号码。',
+                choices: [
+                    { text: '拥抱告别', nextScene: 'final', affectionChange: 25 },
+                    { text: '握手告别', nextScene: 'final', affectionChange: 10 }
+                ]
+            },
+            ending_normal: {
+                character: '666同学',
+                background: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=1080',
+                sprite: 'https://sfile.chatglm.cn/chatglm4/5b6e6cdf-3879-407e-9f0c-a7b19fa03f68.png',
+                dialogue: '"再见..."666同学轻声说道，然后转身离开了教室。我看着她的背影，心中五味杂陈。也许这就是青春吧，有相遇就有离别。',
+                choices: [
+                    { text: '挥手告别', nextScene: 'final', affectionChange: 0 }
+                ]
+            },
+            ending_bad: {
+                character: '666同学',
+                background: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=1080',
+                sprite: 'https://sfile.chatglm.cn/chatglm4/8e6d961a1788e78d9bd1a52951ef935f.jpg',
+                dialogue: '"对不起..."666同学看着我，眼中充满了失望，"我本以为你会理解我的。"说完，她头也不回地离开了。我们的关系，似乎就这样结束了。',
+                choices: [
+                    { text: '追上去道歉', nextScene: 'final', affectionChange: -10 },
+                    { text: '让她离开', nextScene: 'final', affectionChange: -15 }
+                ]
+            },
+            final: {
+                character: '旁白',
+                background: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1080',
+                sprite: null,
+                dialogue: '一个月的时间就这样过去了。666同学转学了，但她留给我的回忆，将永远珍藏在我心中。青春就是这样，有欢笑有泪水，有相遇有离别。而这段经历，让我成长了许多。',
+                choices: [
+                    { text: '重新开始', nextScene: 'week1_1', affectionChange: 0 }
+                ]
+            }
+        };
+
+        // 初始化游戏
+        function initGame() {
+            loadGameState();
+            renderScene();
+        }
+
+        // 渲染场景
+        function renderScene() {
+            const scene = storyData[gameState.currentScene];
+            if (!scene) return;
+
+            // 更新背景
+            const backgroundLayer = document.getElementById('backgroundLayer');
+            backgroundLayer.style.backgroundImage = `url(${scene.background})`;
+
+            // 更新角色立绘
+            updateCharacterSprite(scene.sprite);
+
+            // 更新角色名
+            document.getElementById('characterName').textContent = scene.character;
+
+            // 打字机效果显示对话
+            typeWriter(scene.dialogue, 'dialogueText');
+
+            // 更新时间显示
+            updateTimeDisplay();
+
+            // 生成选项
+            generateChoices(scene.choices);
+
+            // 保存游戏状态
+            saveGameState();
+        }
+
+        // 更新角色立绘
+        function updateCharacterSprite(spriteUrl) {
+            const spriteContainer = document.getElementById('characterSprite');
+            const spriteImage = document.getElementById('spriteImage');
+            
+            if (spriteUrl) {
+                spriteImage.src = spriteUrl;
+                spriteContainer.classList.remove('hidden');
+            } else {
+                spriteContainer.classList.add('hidden');
+            }
+        }
+
+        // 打字机效果
+        function typeWriter(text, elementId) {
+            const element = document.getElementById(elementId);
+            element.textContent = '';
+            let index = 0;
+
+            function type() {
+                if (index < text.length) {
+                    element.textContent += text.charAt(index);
+                    index++;
+                    setTimeout(type, 30);
+                }
+            }
+
+            type();
+        }
+
+        // 生成选项
+        function generateChoices(choices) {
+            const container = document.getElementById('choicesContainer');
+            container.innerHTML = '';
+
+            choices.forEach((choice, index) => {
+                const button = document.createElement('button');
+                button.className = 'choice-btn';
+                button.textContent = choice.text;
+                button.onclick = () => makeChoice(choice);
+                
+                // 延迟显示选项，增加戏剧性
+                setTimeout(() => {
+                    container.appendChild(button);
+                }, index * 200);
+            });
+        }
+
+        // 做出选择
+        function makeChoice(choice) {
+            // 显示好感度变化
+            if (choice.affectionChange !== 0) {
+                showAffectionChange(choice.affectionChange);
+            }
+
+            // 更新好感度
+            gameState.affection = Math.max(0, Math.min(100, gameState.affection + choice.affectionChange));
+            updateAffectionDisplay();
+
+            // 场景过渡
+            showSceneTransition(() => {
+                gameState.currentScene = choice.nextScene;
+                renderScene();
+            });
+        }
+
+        // 显示好感度变化
+        function showAffectionChange(change) {
+            const changeDiv = document.createElement('div');
+            changeDiv.className = `affection-change ${change > 0 ? 'positive' : 'negative'}`;
+            changeDiv.textContent = `${change > 0 ? '+' : ''}${change} 好感度`;
+            
+            document.body.appendChild(changeDiv);
+            
+            setTimeout(() => {
+                document.body.removeChild(changeDiv);
+            }, 2000);
+        }
+
+        // 更新好感度显示
+        function updateAffectionDisplay() {
+            const fill = document.getElementById('affectionFill');
+            const text = document.getElementById('affectionText');
+            
+            fill.style.width = `${gameState.affection}%`;
+            text.textContent = gameState.affection;
+        }
+
+        // 更新时间显示
+        function updateTimeDisplay() {
+            const timeDisplay = document.getElementById('timeDisplay');
+            const weekMap = {
+                'week1': '第1周',
+                'week2': '第2周', 
+                'week3': '第3周',
+                'week4': '第4周'
+            };
+            
+            const currentWeek = gameState.currentScene.split('_')[0];
+            timeDisplay.textContent = weekMap[currentWeek] || '完结';
+        }
+
+        // 场景过渡效果
+        function showSceneTransition(callback) {
+            const transition = document.getElementById('sceneTransition');
+            transition.classList.add('active');
+            
+            setTimeout(() => {
+                callback();
+                transition.classList.remove('active');
+            }, 500);
+        }
+
+        // 自动播放
+        function toggleAutoPlay() {
+            gameState.autoPlay = !gameState.autoPlay;
+            const icon = document.getElementById('autoPlayIcon');
+            icon.textContent = gameState.autoPlay ? '⏸' : '▶';
+            
+            if (gameState.autoPlay) {
+                startAutoPlay();
+            } else {
+                stopAutoPlay();
+            }
+        }
+
+        function startAutoPlay() {
+            if (gameState.autoPlayTimer) {
+                clearInterval(gameState.autoPlayTimer);
+            }
+            
+            gameState.autoPlayTimer = setInterval(() => {
+                const choices = document.querySelectorAll('.choice-btn');
+                if (choices.length > 0) {
+                    choices[0].click();
+                }
+            }, 5000);
+        }
+
+        function stopAutoPlay() {
+            if (gameState.autoPlayTimer) {
+                clearInterval(gameState.autoPlayTimer);
+                gameState.autoPlayTimer = null;
+            }
+        }
+
+        // 保存/加载游戏状态
+        function saveGameState() {
+            localStorage.setItem('666story_gameState', JSON.stringify(gameState));
+        }
+
+        function loadGameState() {
+            const saved = localStorage.getItem('666story_gameState');
+            if (saved) {
+                gameState = JSON.parse(saved);
+            }
+        }
+
+        function saveGame() {
+            saveGameState();
+            showMessage('游戏已保存！');
+        }
+
+        function loadGame() {
+            loadGameState();
+            renderScene();
+            showMessage('游戏已读取！');
+        }
+
+        // 返回主菜单
+        function goBack() {
+            if (confirm('确定要返回主菜单吗？当前进度将会保存。')) {
+                saveGameState();
+                showMessage('返回主菜单...');
+            }
+        }
+
+        // 显示消息
+        function showMessage(message) {
+            const messageDiv = document.createElement('div');
+            messageDiv.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: rgba(0, 0, 0, 0.8);
+                color: white;
+                padding: 20px 30px;
+                border-radius: 10px;
+                font-size: 1.1rem;
+                z-index: 1000;
+            `;
+            messageDiv.textContent = message;
+            
+            document.body.appendChild(messageDiv);
+            
+            setTimeout(() => {
+                document.body.removeChild(messageDiv);
+            }, 2000);
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
